@@ -1,0 +1,433 @@
+# ============================================================
+# DETECÇÃO DA DISTRO
+# ============================================================
+detect_distro() {
+    local ID="" ID_LIKE="" VARIANT_ID="" distro
+    if [[ $(uname -s) == FreeBSD ]]; then
+        echo freebsd
+        return
+    fi
+    if [[ -f /etc/salix-version ]]; then
+        echo slackware
+        return
+    fi
+    if [[ -f /etc/antix-version ]]; then
+        echo debian
+        return
+    fi
+    if [[ -d /etc/calamaroos ]]; then
+        echo unknown
+        return
+    fi
+    if [[ -r /etc/os-release ]]; then
+        . /etc/os-release
+        if [[ "$ID" == fedora && "$VARIANT_ID" == silverblue ]]; then
+            echo unknown
+            return
+        fi
+            for distro in $ID $ID_LIKE; do
+            case "$distro" in
+                arch|artix) echo arch; return ;;
+                antix|kali|debian|ubuntu|pop|linuxmint) echo debian; return ;;
+                centos|rhel|almalinux|rocky) echo unknown; return ;;
+                fedora) echo fedora; return ;;
+                mocaccinoos) echo unknown; return ;;
+                calculate|gentoo) echo gentoo; return ;;
+                nixos) echo nixos; return ;;
+                opensuse*|suse|sles) echo opensuse; return ;;
+                openmandriva) echo openmandriva; return ;;
+                slackware) echo slackware; return ;;
+                solus) echo solus; return ;;
+                void) echo void; return ;;
+            esac
+        done
+    fi
+    if [[ -f /etc/nixos/configuration.nix || -d /etc/nixos ]]; then
+        echo "nixos"
+    elif [[ -f /etc/arch-release || -f /etc/artix-release ]]; then
+        echo "arch"
+    elif [[ -f /etc/gentoo-release ]]; then
+        echo "gentoo"
+    elif [[ -f /etc/os-release ]] && grep -qE '^ID=kali$' /etc/os-release; then
+        echo "debian"
+    elif [[ -f /etc/debian_version ]] || grep -qiE '^(ID|ID_LIKE)=.*(debian|ubuntu|pop|mint)' /etc/os-release 2>/dev/null; then
+        echo "debian"
+    elif [[ -f /etc/fedora-release ]] || grep -qiE '^(ID|ID_LIKE)=.*fedora' /etc/os-release 2>/dev/null; then
+        echo "fedora"
+    elif [[ -f /etc/os-release ]] && grep -qiE '^(ID|ID_LIKE)=.*(opensuse|suse)' /etc/os-release; then
+        echo "opensuse"
+    elif [[ -f /etc/os-release ]] && grep -qiE '^(ID|ID_LIKE)=.*solus' /etc/os-release; then
+        echo "solus"
+    elif [[ -f /etc/os-release ]] && grep -qiE '^(ID|ID_LIKE)=.*void' /etc/os-release; then
+        echo "void"
+    else
+        echo "unknown"
+    fi
+}
+
+edit_aliases_distro() {
+    local distro="${DISTRO:-$(detect_distro)}" aliases_file
+    aliases_file="$HOME/.aliases-$distro"
+    [[ -f "$aliases_file" ]] || aliases_file="$HOME/.aliases-distro"
+    "${VISUAL:-${EDITOR:-nvim}}" "$HOME/.bashrc" "$HOME/.aliases" "$aliases_file" "$HOME/.functions"
+}
+
+reload_shell() {
+    source "$HOME/.bashrc"
+    echo "Bash recarregado."
+}
+
+
+path_check() {
+    echo "$PATH" | tr ':' '\n'
+}
+
+# ============================================================
+# FASTFETCH / INFORMAÇÕES DO SISTEMA
+# ============================================================
+
+ft_old() {
+    local config_dir="$HOME/.config/fastfetch"
+
+    if ! command -v fastfetch >/dev/null 2>&1; then
+        echo "Erro: fastfetch nÃ£o estÃ¡ instalado." >&2
+        return 1
+    fi
+
+    local configs=(
+        "$config_dir/Chris.jsonc"
+        "$config_dir/config.jsonc"
+        "$config_dir/small_config.jsonc"
+        "$config_dir/cybrland.jsonc"
+    )
+
+    local valid_configs=()
+    local cfg
+
+    for cfg in "${configs[@]}"; do
+        [[ -f "$cfg" ]] && valid_configs+=("$cfg")
+    done
+
+    if [[ ${#valid_configs[@]} -eq 0 ]]; then
+        echo "Erro: nenhuma config encontrada em $config_dir" >&2
+        return 1
+    fi
+
+    local chosen="${valid_configs[$RANDOM % ${#valid_configs[@]}]}"
+
+    fastfetch --config "$chosen"
+}
+
+
+# ============================================================
+# GIT
+# ============================================================
+
+gc() {
+    if [[ -z "$1" ]]; then
+        echo "Uso: gc <url-do-repositório> [pasta-opcional]"
+        return 1
+    fi
+
+    if ! command -v git >/dev/null 2>&1; then
+        echo "Erro: git não está instalado." >&2
+        return 1
+    fi
+
+    git clone "$@"
+
+    if [[ $? -ne 0 ]]; then
+        echo "Erro ao clonar o repositório." >&2
+        return 1
+    fi
+
+    local repo_dir
+
+    if [[ -n "$2" ]]; then
+        repo_dir="$2"
+    else
+        repo_dir="$(basename "$1" .git)"
+    fi
+
+    if [[ -d "$repo_dir" ]]; then
+        cd "$repo_dir" || return 1
+        echo "Entrou na pasta: $repo_dir"
+    else
+        echo "Aviso: pasta '$repo_dir' não encontrada após clone." >&2
+        return 1
+    fi
+}
+
+
+# ============================================================
+# SYSTEMD
+# ============================================================
+
+sys_failed() {
+    systemctl --failed
+    echo
+    journalctl -p 3 -b
+}
+
+
+sys_user_failed() {
+    systemctl --user --failed
+    echo
+    journalctl --user -p 3 -b
+}
+
+
+sys_status() {
+    if [[ -z "$1" ]]; then
+        echo "Uso: sys_status <serviço>"
+        return 1
+    fi
+
+    systemctl status "$1"
+}
+
+
+sys_user_status() {
+    if [[ -z "$1" ]]; then
+        echo "Uso: sys_user_status <serviço>"
+        return 1
+    fi
+
+    systemctl --user status "$1"
+}
+
+
+sys_restart() {
+    if [[ -z "$1" ]]; then
+        echo "Uso: sys_restart <serviço>"
+        return 1
+    fi
+
+    sudo systemctl restart "$1"
+}
+
+
+sys_user_restart() {
+    if [[ -z "$1" ]]; then
+        echo "Uso: sys_user_restart <serviço>"
+        return 1
+    fi
+
+    systemctl --user restart "$1"
+}
+
+# ============================================================
+# NAVEGAçÃO / FZF
+# ============================================================
+
+cdf() {
+    local dir
+
+    dir="$(fd --type d --hidden --exclude .git 2>/dev/null | fzf-tmux -p --reverse)" || return 1
+
+    [[ -n "$dir" ]] && cd "$dir" && ls -la
+}
+
+
+vf() {
+    local file
+
+    file="$(fd --type f --hidden --exclude .git 2>/dev/null | fzf-tmux -p --reverse)" || return 1
+
+    [[ -n "$file" ]] && nvim "$file"
+}
+
+# Goes up a specified number of directories  (i.e. up 4)
+up() {
+	local d=""
+	limit=$1
+	for ((i = 1; i <= limit; i++)); do
+		d=$d/..
+	done
+	d=$(echo $d | sed 's/^\///')
+	if [ -z "$d" ]; then
+		d=..
+	fi
+	cd $d
+}
+
+# Automatically do an ls after each cd, z, or zoxide
+cd ()
+{
+	if [ -n "$1" ]; then
+		builtin cd "$@" && eza -lah --color=always --group-directories-first --icons always
+	else
+		builtin cd ~ && eza -lah --color=always --group-directories-first --icons always
+	fi
+}
+
+# Copy file with a progress bar
+cpp() {
+    set -e
+    strace -q -ewrite cp -- "${1}" "${2}" 2>&1 |
+    awk '{
+        count += $NF
+        if (count % 10 == 0) {
+            percent = count / total_size * 100
+            printf "%3d%% [", percent
+            for (i=0;i<=percent;i++)
+                printf "="
+            printf ">"
+            for (i=percent;i<100;i++)
+                printf " "
+            printf "]\r"
+        }
+    }
+    END { print "" }' total_size="$(stat -c '%s' "${1}")" count=0
+}
+
+# Copy and go to the directory
+cpg() {
+	if [ -d "$2" ]; then
+		cp "$1" "$2" && cd "$2"
+	else
+		cp "$1" "$2"
+	fi
+}
+
+# Move and go to the directory
+mvg() {
+	if [ -d "$2" ]; then
+		mv "$1" "$2" && cd "$2"
+	else
+		mv "$1" "$2"
+	fi
+}
+
+# Create and go to the directory
+mkdirg() {
+	mkdir -p "$1"
+	cd "$1"
+}
+
+# ============================================================
+# MISC
+# ============================================================
+
+extract() {
+    if [[ -z "$1" ]]; then
+        echo "Uso: extract <arquivo>"
+        return 1
+    fi
+
+    if [[ ! -f "$1" ]]; then
+        echo "Erro: arquivo '$1' não encontrado." >&2
+        return 1
+    fi
+
+    case "$1" in
+        *.tar.bz2) tar xjf "$1" ;;
+        *.tar.gz)  tar xzf "$1" ;;
+        *.tar.xz)  tar xJf "$1" ;;
+        *.tar)     tar xf "$1" ;;
+        *.tbz2)    tar xjf "$1" ;;
+        *.tgz)     tar xzf "$1" ;;
+        *.zip)     unzip "$1" ;;
+        *.rar)     unrar x "$1" ;;
+        *.7z)      7z x "$1" ;;
+        *.gz)      gunzip "$1" ;;
+        *.bz2)     bunzip2 "$1" ;;
+        *.xz)      unxz "$1" ;;
+        *)         echo "Formato não suportado: $1" >&2; return 1 ;;
+    esac
+}
+
+myip() {
+    curl -s ifconfig.me
+    echo
+}
+
+localip() {
+    ip -4 addr show scope global | awk '/inet / {print $2}' | cut -d/ -f1
+}
+
+ipinfo() {
+    echo "Local: $(localip)"
+    echo "Web: $(myip)"
+}
+
+copypath() {
+    local path
+
+    if [ -n "$1" ]; then
+        path=$(realpath "$1")
+    else
+        path=$(pwd)
+    fi
+
+    # Detecta o tipo de sessão
+    if [[ "${XDG_SESSION_TYPE}" == "wayland" ]] || [[ -n "$WAYLAND_DISPLAY" ]]; then
+        # Wayland
+        printf '%s' "$path" | wl-copy
+        echo "✅ Caminho copiado (Wayland): $path"
+    elif [[ "${XDG_SESSION_TYPE}" == "x11" ]] || [[ -n "$DISPLAY" ]]; then
+        # X11
+        printf '%s' "$path" | xclip -selection clipboard
+        echo "✅ Caminho copiado (X11): $path"
+    else
+        echo "❌ Não foi possível detectar X11 ou Wayland."
+        return 1
+    fi
+}
+
+fr() {
+    if [ -z "$1" ]; then
+        echo "Uso: fr <programa> [argumentos]"
+        return 1
+    fi
+
+    # Executa detached de forma limpa para Hyprland/Wayland
+    setsid "$@" >/dev/null 2>&1 &
+    disown $! 2>/dev/null
+    
+    echo "▶️  $(basename "$1") iniciado"
+}
+
+# ============================================================
+# WALLPAPERS
+# ============================================================
+
+wall() {
+    if [[ -z "$1" ]]; then
+        echo "Uso: wall <imagem>"
+        return 1
+    fi
+
+    if [[ ! -f "$1" ]]; then
+        echo "Erro: imagem '$1' não encontrada." >&2
+        return 1
+    fi
+
+    if command -v swww >/dev/null 2>&1; then
+        swww img "$1"
+    elif command -v awww >/dev/null 2>&1; then
+        awww img "$1"
+    elif command -v feh >/dev/null 2>&1; then
+        feh --no-xinerama --bg-fill "$1"
+    else
+        echo "Erro: nenhum setter de wallpaper encontrado." >&2
+        return 1
+    fi
+}
+
+# ============================================================
+# FZF
+# ============================================================
+
+fzf-help() {
+  echo -e "
+  = ATALHOS PADRÃO DO FZF =
+  Ctrl + R   -> Buscar no histórico de comandos
+  Ctrl + T   -> Buscar arquivos e colar na linha de comando
+  Alt + C    -> Navegar (cd) para subdiretórios interativamente
+  Alt + e    -> vf()
+  " | fzf --header "Guia de Atalhos do FZF (Aperte ESC para sair)" --layout=reverse --height=20
+}
+
+# Bind Alt+e
+#bind -x '"\ee": vf'

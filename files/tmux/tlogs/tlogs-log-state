@@ -1,0 +1,60 @@
+#!/usr/bin/env python3
+"""Lista logs recentes ou ainda abertos para escrita; executado como root."""
+import os
+import json
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+mode = sys.argv[1] if len(sys.argv) > 1 else 'remote'
+paths = [Path('/tmp/ff-install.log')] if mode == 'local' else list(Path('/tmp').glob('ff-install-*.log'))
+paths = {str(p): p for p in paths if p.is_file()}
+active = set()
+for proc in Path('/proc').iterdir():
+    if not proc.name.isdigit():
+        continue
+    try:
+        command = (proc / 'cmdline').read_bytes().replace(b'\0', b' ')
+        if b'tlogs-progresso.py' in command and b'python' in command:
+            active.add('/tmp/ff-install-blfs-progresso.log')
+        for fd in (proc / 'fd').iterdir():
+            try:
+                target = os.readlink(fd)
+                if target not in paths:
+                    continue
+                for line in (proc / 'fdinfo' / fd.name).read_text().splitlines():
+                    if line.startswith('flags:') and int(line.split()[1], 8) & os.O_ACCMODE:
+                        active.add(target)
+                        break
+            except (OSError, ValueError):
+                pass
+    except OSError:
+        pass
+now = time.time()
+state_file = Path('/tmp/tlogs-log-state-' + mode + '.json')
+try:
+    previous = json.loads(state_file.read_text())
+except (OSError, ValueError):
+    previous = {}
+state = {}
+for name, path in sorted(paths.items()):
+    try:
+        mtime = path.stat().st_mtime
+        was = previous.get(name, {})
+        if name in active:
+            state[name] = {'active': True, 'mtime': mtime}
+            print(name)
+        else:
+            ended = now if was.get('active') else max(mtime, was.get('ended', 0))
+            state[name] = {'active': False, 'mtime': mtime, 'ended': ended}
+            if now - ended < 60:
+                print(name)
+    except OSError:
+        pass
+try:
+    temp = state_file.with_suffix('.tmp')
+    temp.write_text(json.dumps(state))
+    temp.replace(state_file)
+except OSError:
+    pass

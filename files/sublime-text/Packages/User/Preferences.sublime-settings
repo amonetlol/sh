@@ -1,0 +1,10 @@
+{
+    "theme": "Adaptive.sublime-theme",
+    "color_scheme": "themes-active.sublime-color-scheme",
+    "font_face": "Maple Mono NF CN",
+    "font_size": 11,
+    "update_check": false,
+    "ignored_packages": [
+        "Vintage"
+    ],
+}

@@ -1,0 +1,28 @@
+tmx — Ctrl+b, solte e pressione a tecla. q fecha esta ajuda.
+
+  z        zoom no painel em foco
+  h        painéis lado a lado
+  v        painel principal em cima
+  =        painéis empilhados com a mesma altura
+  t        modo Tab, com um painel por vez
+  T        grade (Tiling)
+  m        painel principal à esquerda (Multi)
+  Tab      próximo painel, mantendo o zoom no modo Tab
+  0 / 1    troca o painel atual com o painel 0 / 1
+  + · -    abre um painel de shell · fecha o painel em foco
+  % · "    divide verticalmente · horizontalmente
+  ?        esta ajuda
+
+  d        sai do tmx e mantém a sessão aberta (volte com tmx)
+  q        encerra a sessão atual
+  c        nova janela
+  n · p    próxima janela · janela anterior
+  w        lista janelas
+  [        modo cópia (setas, PgUp/PgDn, / para buscar, q para sair)
+
+  A barra aceita clique nos atalhos e em swp para alternar layouts.
+  Os botões à direita desconectam o cliente ou fecham a sessão.
+
+  Quando ssh roda no painel em foco, a barra consulta o próprio host SSH
+  pela conexão existente. Ao trocar de painel ou sair do SSH, a barra
+  volta a acompanhar o painel em foco.

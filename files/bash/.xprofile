@@ -1,0 +1,3 @@
+# caffeine sempre (PC físico): nunca apagar/desligar o monitor por inatividade em sessões X11
+xset s off -dpms 2>/dev/null
+xset s noblank 2>/dev/null

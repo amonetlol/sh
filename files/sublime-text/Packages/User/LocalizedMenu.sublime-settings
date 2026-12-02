@@ -1,0 +1,6 @@
+{
+	// idioma da interface (plugin LocalizedMenu). en|pt_BR|es|...
+	"locale": "pt_BR",
+	// usa o menu do build mais proximo quando o do build atual nao existe
+	"findSimilarVer": true
+}

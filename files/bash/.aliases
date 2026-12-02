@@ -1,0 +1,266 @@
+# ~/.aliases
+# Aliases comuns e seleção do Fastfetch por terminal
+
+# ============================================================
+# GIT / DOTFILES
+# ============================================================
+alias fsize='du -sh * | sort -h'
+alias run='run.sh'
+alias fail='faillock --reset'
+
+# ============================================================
+# AI / HERDR
+# ============================================================
+alias gate='systemctl --user status openclaw-gateway'
+alias upc='sudo npm install -g @openai/codex@latest ; codex --version'
+alias upn='sudo npm install -g npm@latest ; npm --version'
+# alias tmux='herdr'
+alias herdr-kill='herdr server stop'
+alias hkill='herdr server stop'
+alias hh='herdr'
+alias hk='herdr server stop'
+
+# ============================================================
+# ARQUIVOS / DIRETÓRIOS
+# ============================================================
+alias cp='cp -i'
+alias mv='mv -i'
+alias mkdir='mkdir -p'
+alias exe='chmod +x'
+alias cat='bat'
+alias ls='eza -lah --color=always --group-directories-first --icons always'
+alias ll='eza -lah --color=always --group-directories-first --icons always'
+alias lr='eza --icons --tree'
+alias df='duf --hide special'
+alias duf='duf --hide special'
+alias cpa='copypath'
+
+
+# ============================================================
+# BUSCA / FILTROS / HISTÓRICO
+# ============================================================
+alias grep='grep -i'
+alias hg='history | grep'
+# ag <padrão>: procura em aliases E em funções (ex.: yse2 é função, não alias)
+ag() { { alias; declare -F | awk '{print "function " $3 "()"}'; } | grep "$@"; }
+alias lg="ls | grep"
+alias gfont='flist'
+alias gfont-p='flist-preview'
+alias gfont-pa='flist-path'
+alias gfont-s='flist-style'
+alias gfont-sf='flist-style-full'
+alias gfont2='kitty +list-fonts | grep'
+alias gfont3='fc-list -f "%{family}\n" | grep -i '
+
+
+# ============================================================
+# EDITORES / CONFIGURAÇÕES
+# ============================================================
+alias nv='nvim'
+alias v='nvim'
+alias tx='gnome-text-editor'
+alias .r='source ~/.bashrc'
+alias man='tldr'
+
+alias al='nvim ~/.bashrc ~/.aliases'
+alias al2='edit_aliases_distro'
+alias aln='cd ~/.config/nvim/ && nvim init.lua'
+alias alw='cd ~/.config/hypr/hypr-rox-vmware/.config/waybar/ && nvim config.jsonc style.css'
+alias j-edit='nvim ~/.local/share/autojump/autojump.txt'
+
+
+# ============================================================
+# SISTEMA / ENERGIA / BOOT
+# ============================================================
+alias off='systemctl poweroff'
+alias reb='systemctl reboot'
+alias update-grub='sudo grub-mkconfig -o /boot/grub/grub.cfg'
+alias failk='faillock --reset'
+
+
+# ============================================================
+# PROCESSOS / MEMÓRIA / MONITORAMENTO
+# ============================================================
+alias ps='procs'
+alias kill='kill -9'
+alias killall='killall -9'
+alias free-mem="sudo sh -c 'echo 3 > /proc/sys/vm/drop_caches'"
+alias inxi='inxi -Fxz'
+
+
+# ============================================================
+# LOGS / DIAGNÓSTICO
+# ============================================================
+alias logs="systemctl --failed; echo; journalctl -p 3 -b"
+alias logs2='journalctl -p err --since "1 hour ago"'
+
+
+# ============================================================
+# REDE / INTERNET / CLIMA
+# ============================================================
+alias ping='ping -c 10'
+alias tping='ping -c 4 google.com'
+alias weather="curl -s 'wttr.in/Ubatuba?0&lang=pt-br'"
+alias tempo='curl -s "https://wttr.in/Ubatuba?format=%t\n" | head -n 3'
+
+
+# ============================================================
+# FZF / BUSCA INTERATIVA
+# ============================================================
+alias ff='sh ~/Scripts/fsearch'
+alias fv='fd --type f --hidden --exclude .git | fzf-tmux -p --reverse | xargs -r nvim'
+
+
+# ============================================================
+# FETCH / INFORMAÇÕES VISUAIS DO SISTEMA
+# ============================================================
+alias xft='sexyFetch.sh'
+alias ftm='fastfetch --config ~/.config/fastfetch/clean2.jsonc'
+alias ftm2='fastfetch --config ~/.config/fastfetch/small_config.jsonc'
+alias ft2='fastfetch --logo small -c ~/.config/fastfetch/Chris.jsonc'
+alias ft3='fastfetch --logo small'
+alias nf='neofetch'
+alias nf2='nerdfetch'
+alias sf='screenfetch'
+alias uf='ufetch'
+alias ft='~/.bin/fastfetch-random.sh'
+alias ftc='fastfetch --config ~/.config/fastfetch/groups.jsonc'
+alias ftt='fastfetch --config ~/.config/fastfetch/simple.jsonc'
+alias fti='fastfetch -c all.jsonc'
+
+
+
+# ============================================================
+# VNC / WAYVNC
+# ============================================================
+alias svnc='systemctl --user status wayvnc'
+alias rvnc='systemctl --user start wayvnc'
+
+
+# ============================================================
+# QTILE
+# ============================================================
+alias xprop='xprop WM_CLASS | grep WM_CLASS'
+alias win='rofi -show window'
+alias fix='~/.bin/fix_resolution'
+alias qd='cd ~/.config/qtile && ll'
+alias pb='polybar-msg cmd restart >/dev/null 2>&1'
+alias qr='qtile cmd-obj -o cmd -f restart >/dev/null 2>&1'
+alias qpb='qtile cmd-obj -o cmd -f restart >/dev/null 2>&1 && polybar-msg cmd restart >/dev/null 2>&1'
+alias qlog='code ~/.local/share/qtile/qtile.log'
+alias fwall='feh --no-fehbg --bg-fill'
+alias fwall2='feh --bg-fill'
+
+
+# ============================================================
+# HYPRLAND
+# ============================================================
+alias hr='hyprctl reload'
+alias wb='pkill waybar && waybar &'
+alias hd='cd ~/.config/hypr && ll'
+alias hd2='cd ~/.config/hyprtheme && ll'
+alias swall='awww img ~/Imagens/wallpapers/045.jpg'
+alias swall2='awww img'
+alias hprop='hyprctl clients | grep "class:"'
+alias ewb='cd ~/.config/hypr/hypr-rox-vmware/.config/waybar/ && nvim config.jsonc style.css'
+alias hwb='cd ~/.config/hypr/hypr-rox-vmware/.config/waybar/ && ll'
+alias hro='cd ~/.config/hypr/hypr-rox-vmware/.config/rofi && ll'
+alias binds='cat ~/.config/hypr/config.d/60-key-bindings.conf | grep -E "bind|SUPER" | fzf'
+alias binds2='cat ~/.config/hyprtheme/hyprland.conf | grep -E "bind|SUPER" | fzf'
+
+
+# ============================================================
+# GNOME / KDE
+# ============================================================
+alias fix_gnome='gsettings set org.gnome.shell app-picker-layout "[]"'
+
+
+# ============================================================
+# ZOXIDE / AUTOJUMP
+# ============================================================
+alias j='z'
+alias ji='zi'  # interativo com fzf
+
+
+# ============================================================
+# YT-DLP / MÍDIA
+# ============================================================
+alias yt='yt-dlp -f "bestvideo[height<=1080][vcodec^=avc1]+bestaudio[acodec^=mp4a]/best[height<=1080][vcodec^=avc1]/best[ext=mp4]/best" --merge-output-format mp4'
+alias play='celluloid'
+alias cut='~/.bin/cut.sh'
+
+#==============================
+#FUNÇÕES DISPONÍVEIS
+#==============================
+
+alias func='cat << "EOF"
+==============================
+FUNÇÕES DISPONÍVEIS
+==============================
+
+SYSTEMD:
+  sys_failed                  -> mostra serviços systemd com falha
+  sys_user_failed             -> mostra serviços systemd --user com falha
+  sys_status <serviço>        -> status de serviço systemd
+  sys_user_status <serviço>   -> status de serviço systemd --user
+  sys_restart <serviço>       -> reinicia serviço systemd com sudo
+  sys_user_restart <serviço>  -> reinicia serviço systemd --user
+
+NAVEGAÇÃO / FZF:
+  cdf                         -> escolher pasta com fd + fzf-tmux e entrar nela
+  vf                          -> escolher arquivo com fd + fzf-tmux e abrir no nvim
+  fzf-help                    -> binds fzf
+
+MISC:
+  extract <arquivo>           -> extrair zip, tar, rar, 7z, gz, bz2, xz
+  myip                        -> mostra IP público
+  localip                     -> mostra IP local
+  ipinfo                      -> mostra IP local e IP web
+  copypath / cpa              -> copia o caminho atual da pasta / arquivo
+  dotupdate / dotup           - > update do repo DOT + ~/.dotfiles
+  ft_old                      -> antigo ft
+
+WALLPAPER:
+  wall <imagem>               -> define wallpaper usando swww, awww ou feh
+
+= ATALHOS PADRÃO DO FZF =
+  Ctrl + R   -> Buscar no histÃ³rico de comandos
+  Ctrl + T   -> Buscar arquivos e colar na linha de comando
+  Alt + C    -> Navegar (cd) para subdiretÃ³rios interativamente
+  Alt + F1   -> func()
+  Alt + F2   -> vf()
+  Alt + F3   -> alias | fzf
+
+EOF'
+
+# bind Alt+F1
+bind -x '"\e[1;3P": func'
+
+# bind Alt+F2
+bind -x '"\e[1;3Q": vf'
+
+# bind Alt+F3
+#alias fzf-ag='alias | fzf --layout=reverse'
+alias fzf-ag='alias | fzf'
+bind -x '"\e[1;3R": fzf-ag'
+
+# Ver binds no terminal: showkey -a OU CTRL+v
+# ^[ = \e (ALT)
+
+# Fastfetch Vora
+alias ftv='/usr/bin/fastfetch --config "$HOME/.config/fastfetch/vora.jsonc"'
+# Fastfetch: Kitty usa seu protocolo de imagem; outros terminais usam Sixel.
+if [[ "${TERM:-}" == xterm-kitty || -n "${KITTY_WINDOW_ID:-}" ]]; then
+    alias ftv2='/usr/bin/fastfetch --config "$HOME/.config/fastfetch/vora-icons-kitty.jsonc"'
+else
+    alias ftv2='/usr/bin/fastfetch --config "$HOME/.config/fastfetch/vora-icons.jsonc"'
+fi
+
+# SSH Hub e Term Hub
+alias th='term-hub'
+alias tk='tmux -L "${TERM_HUB_SOCKET:-term-hub}" kill-server'
+alias shub='ssh-hub'
+alias sk='tmux -L "${SSH_HUB_SOCKET:-ssh-hub}" kill-server'
+
+# tmux com os logs de instalação ao vivo (remoto via ssh + local sob demanda)
+alias tlogs='tmux-logs'

@@ -1,0 +1,52 @@
+[
+    {
+        "caption": "Arquivo",
+        "mnemonic": "A",
+        "id": "file"
+    },
+    {
+        "caption": "Editar",
+        "mnemonic": "E",
+        "id": "edit"
+    },
+    {
+        "caption": "Seleção",
+        "mnemonic": "S",
+        "id": "selection"
+    },
+    {
+        "caption": "Localizar",
+        "mnemonic": "L",
+        "id": "find"
+    },
+    {
+        "caption": "Exibir",
+        "mnemonic": "x",
+        "id": "view"
+    },
+    {
+        "caption": "Ir Para",
+        "mnemonic": "I",
+        "id": "goto"
+    },
+    {
+        "caption": "Ferramentas",
+        "mnemonic": "F",
+        "id": "tools"
+    },
+    {
+        "caption": "Projeto",
+        "id": "project",
+        "mnemonic": "P"
+    },
+    {
+        "caption": "Preferências",
+        "mnemonic": "n",
+        "id": "preferences"
+    },
+    {
+        "caption": "Ajuda",
+        "mnemonic": "j",
+        "id": "help"
+    }
+]

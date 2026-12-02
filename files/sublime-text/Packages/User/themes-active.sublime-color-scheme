@@ -1,0 +1,50 @@
+// Sublime Text 4 - esquema de cores renderizado pelo theme-apply.sh (@@VAR@@ = variavel da paleta). Nao editar o arquivo gerado:
+// ~/.config/sublime-text/Packages/User/themes-active.sublime-color-scheme. Edite este template (themes/templates/sublime.color-scheme).
+// UI (abas, sidebar) = tema "Adaptive", que deriva as cores deste esquema.
+{
+    "name": "themes-active",
+    "author": "scripts/gen-themes.py + theme-apply.sh",
+    "variables": {
+        "bg": "#495057", "fg": "#ccd3df", "accent": "#999999", "mantle": "#3f464d", "surface": "#515961", "surface2": "#565e66",
+        "dim": "#b5bfca", "sub": "#a4abb5", "red": "#d45353", "green": "#5ed147", "yellow": "#d1af47", "blue": "#4781d1",
+        "magenta": "#c647d1", "cyan": "#47c6d1", "sel": "#40434c", "sel_fg": "#ccd3df"
+    },
+    "globals": {
+        "background": "var(bg)", "foreground": "var(fg)", "caret": "var(accent)", "block_caret": "var(accent)",
+        "invisibles": "var(surface2)", "line_highlight": "var(surface)", "selection": "var(sel)", "selection_foreground": "var(sel_fg)", "selection_border": "var(sel)",
+        "inactive_selection": "var(surface)", "misspelling": "var(red)", "shadow": "color(var(mantle) alpha(0.35))",
+        "accent": "var(accent)", "find_highlight_foreground": "var(mantle)", "find_highlight": "var(yellow)",
+        "highlight": "var(accent)", "brackets_foreground": "var(accent)", "brackets_options": "underline",
+        "bracket_contents_foreground": "var(accent)", "bracket_contents_options": "underline",
+        "tags_foreground": "var(blue)", "tags_options": "stippled_underline", "guide": "var(surface2)", "active_guide": "var(accent)",
+        "stack_guide": "var(surface2)", "gutter": "var(bg)", "gutter_foreground": "var(dim)",
+        "line_diff_added": "var(green)", "line_diff_modified": "var(yellow)", "line_diff_deleted": "var(red)"
+    },
+    "rules": [
+        { "name": "Comentario", "scope": "comment, punctuation.definition.comment", "foreground": "var(dim)", "font_style": "italic" },
+        { "name": "String", "scope": "string, punctuation.definition.string", "foreground": "var(green)" },
+        { "name": "Numero e constante", "scope": "constant.numeric, constant.language, constant.character, constant.other", "foreground": "var(yellow)" },
+        { "name": "Palavra-chave", "scope": "keyword, storage, storage.type, storage.modifier", "foreground": "var(magenta)" },
+        { "name": "Operador", "scope": "keyword.operator, punctuation.separator, punctuation.accessor", "foreground": "var(cyan)" },
+        { "name": "Funcao", "scope": "entity.name.function, support.function, meta.function-call variable.function", "foreground": "var(blue)" },
+        { "name": "Classe e tipo", "scope": "entity.name.class, entity.name.type, support.class, support.type, entity.other.inherited-class", "foreground": "var(yellow)" },
+        { "name": "Variavel", "scope": "variable, variable.other", "foreground": "var(fg)" },
+        { "name": "Parametro", "scope": "variable.parameter", "foreground": "var(red)", "font_style": "italic" },
+        { "name": "this e self", "scope": "variable.language", "foreground": "var(red)", "font_style": "italic" },
+        { "name": "Tag", "scope": "entity.name.tag, meta.tag", "foreground": "var(red)" },
+        { "name": "Atributo", "scope": "entity.other.attribute-name", "foreground": "var(yellow)", "font_style": "italic" },
+        { "name": "Chave JSON e propriedade", "scope": "meta.object-literal.key, support.type.property-name, entity.name.tag.yaml", "foreground": "var(blue)" },
+        { "name": "Regex e escape", "scope": "string.regexp, constant.character.escape", "foreground": "var(cyan)" },
+        { "name": "Pontuacao", "scope": "punctuation, meta.brace", "foreground": "var(sub)" },
+        { "name": "Titulo markdown", "scope": "markup.heading, entity.name.section", "foreground": "var(accent)", "font_style": "bold" },
+        { "name": "Enfase markdown", "scope": "markup.italic", "font_style": "italic" },
+        { "name": "Negrito markdown", "scope": "markup.bold", "font_style": "bold" },
+        { "name": "Link", "scope": "markup.underline.link, string.other.link", "foreground": "var(blue)", "font_style": "underline" },
+        { "name": "Codigo markdown", "scope": "markup.raw, markup.inline.raw", "foreground": "var(green)" },
+        { "name": "Inserido (diff)", "scope": "markup.inserted, diff.inserted", "foreground": "var(green)" },
+        { "name": "Removido (diff)", "scope": "markup.deleted, diff.deleted", "foreground": "var(red)" },
+        { "name": "Alterado (diff)", "scope": "markup.changed, diff.changed", "foreground": "var(yellow)" },
+        { "name": "Invalido", "scope": "invalid, invalid.illegal", "foreground": "var(bg)", "background": "var(red)" },
+        { "name": "Obsoleto", "scope": "invalid.deprecated", "foreground": "var(bg)", "background": "var(yellow)" }
+    ]
+}

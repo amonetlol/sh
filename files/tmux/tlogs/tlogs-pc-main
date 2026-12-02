@@ -1,0 +1,14 @@
+#!/bin/sh
+host=${TLOGS_HOST:-$(cat "$HOME/.config/tlogs/host" 2>/dev/null)}
+host=${host:-pc}
+shown=0
+while :; do
+  active=$(ssh -o ConnectTimeout=5 -o ServerAliveInterval=10 -o ServerAliveCountMax=3 "$host" 'sudo -n /home/share/.bin/tlogs-log-state local' 2>/dev/null) || { sleep 5; continue; }
+  if [ -n "$active" ]; then
+    if [ "$shown" -ne 1 ]; then printf '\nPC: /tmp/ff-install.log ativo\n'; lines=40; shown=1; else lines=0; fi
+    timeout 12 ssh -o ConnectTimeout=5 -o ServerAliveInterval=10 -o ServerAliveCountMax=3 "$host" "tail -n $lines -F /tmp/ff-install.log" 2>/dev/null
+  else
+    if [ "$shown" -ne 2 ]; then printf '\nPC: /tmp/ff-install.log inativo; aguardando.\n'; shown=2; fi
+    sleep 5
+  fi
+done
