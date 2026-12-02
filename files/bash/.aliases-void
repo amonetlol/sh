@@ -10,3 +10,6 @@ alias yinfo='xbps-query -R'
 alias cls='sudo xbps-remove -OOy'
 alias rpac='sudo xbps-install -S'
 alias orf='sudo xbps-remove -oy'
+
+# SDDM: tela preta após sair da sessão (o Xorg do greeter trava ao reiniciar). Ctrl+Alt+F2, login e fix-sddm
+alias fix-sddm='sudo sv restart sddm'
