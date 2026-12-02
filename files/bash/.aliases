@@ -115,18 +115,17 @@ alias fv='fd --type f --hidden --exclude .git | fzf-tmux -p --reverse | xargs -r
 # FETCH / INFORMAÇÕES VISUAIS DO SISTEMA
 # ============================================================
 alias xft='sexyFetch.sh'
-alias ftm='fastfetch --config ~/.config/fastfetch/clean2.jsonc'
-alias ftm2='fastfetch --config ~/.config/fastfetch/small_config.jsonc'
-alias ft2='fastfetch --logo small -c ~/.config/fastfetch/Chris.jsonc'
+alias ft='~/.bin/fastfetch-random.sh'              # um dos 5 ao acaso
+alias fts='fastfetch --config ~/.config/fastfetch/small.jsonc'
+alias ftm='fastfetch --config ~/.config/fastfetch/medium.jsonc'
+alias ftl='fastfetch --config ~/.config/fastfetch/large.jsonc'
+alias ftc='fastfetch --config ~/.config/fastfetch/full.jsonc'
+alias ftm2='fts'
 alias ft3='fastfetch --logo small'
 alias nf='neofetch'
 alias nf2='nerdfetch'
 alias sf='screenfetch'
 alias uf='ufetch'
-alias ft='~/.bin/fastfetch-random.sh'
-alias ftc='fastfetch --config ~/.config/fastfetch/groups.jsonc'
-alias ftt='fastfetch --config ~/.config/fastfetch/simple.jsonc'
-alias fti='fastfetch -c all.jsonc'
 
 
 
@@ -247,14 +246,8 @@ bind -x '"\e[1;3R": fzf-ag'
 # Ver binds no terminal: showkey -a OU CTRL+v
 # ^[ = \e (ALT)
 
-# Fastfetch Vora
-alias ftv='/usr/bin/fastfetch --config "$HOME/.config/fastfetch/vora.jsonc"'
-# Fastfetch: Kitty usa seu protocolo de imagem; outros terminais usam Sixel.
-if [[ "${TERM:-}" == xterm-kitty || -n "${KITTY_WINDOW_ID:-}" ]]; then
-    alias ftv2='/usr/bin/fastfetch --config "$HOME/.config/fastfetch/vora-icons-kitty.jsonc"'
-else
-    alias ftv2='/usr/bin/fastfetch --config "$HOME/.config/fastfetch/vora-icons.jsonc"'
-fi
+# Fastfetch Vora (config.jsonc = padrão do fastfetch)
+alias ftv='fastfetch'
 
 # SSH Hub e Term Hub
 alias th='term-hub'

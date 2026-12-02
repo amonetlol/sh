@@ -95,10 +95,11 @@ ft_old() {
     fi
 
     local configs=(
-        "$config_dir/Chris.jsonc"
+        "$config_dir/small.jsonc"
+        "$config_dir/medium.jsonc"
+        "$config_dir/large.jsonc"
+        "$config_dir/full.jsonc"
         "$config_dir/config.jsonc"
-        "$config_dir/small_config.jsonc"
-        "$config_dir/cybrland.jsonc"
     )
 
     local valid_configs=()
