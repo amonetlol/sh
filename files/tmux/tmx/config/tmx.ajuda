@@ -12,15 +12,19 @@ tmx — Ctrl+b, solte e pressione a tecla. q fecha esta ajuda.
   + · -    abre um painel de shell · fecha o painel em foco
   % · "    divide verticalmente · horizontalmente
   ?        esta ajuda
+  !        (clique na barra) lista as binds padrão do tmux
 
   d        sai do tmx e mantém a sessão aberta (volte com tmx)
   q        encerra a sessão atual
-  c        nova janela
+  c · W    nova janela (W abre na pasta atual)
+  X        fecha a janela atual (nunca a última)
   n · p    próxima janela · janela anterior
   w        lista janelas
   [        modo cópia (setas, PgUp/PgDn, / para buscar, q para sair)
 
   A barra aceita clique nos atalhos e em swp para alternar layouts.
+  Janelas: clique no número para ir até ela; + e - à direita delas
+  abrem e fecham janelas (os + e - da esquerda são de painéis).
   Os botões à direita desconectam o cliente ou fecham a sessão.
 
   Quando ssh roda no painel em foco, a barra consulta o próprio host SSH

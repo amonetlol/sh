@@ -44,7 +44,11 @@ def display_text(text, styles=False):
 
 def click(action, client, window):
     keys = {"z": "z", "h": "h", "v": "v", "eq": "=", "t": "t", "T": "T", "m": "m",
-            "plus": "+", "minus": "-", "help": "?", "suspend": "d", "close": "q"}
+            "plus": "+", "minus": "-", "wplus": "W", "wminus": "X", "help": "?", "suspend": "d", "close": "q"}
+    if action == "binds":
+        tmux("display-popup", "-c", client, "-E", "-w", "85%", "-h", "80%", "-T",
+             " tmux · binds padrão ", "tmux list-keys -N | less -~")
+        return
     if action == "swp":
         current = tmux("display-message", "-p", "-t", window, "#{@mode}")
         modes = list(LAYOUTS)
