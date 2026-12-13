@@ -191,8 +191,6 @@ install_group "fontes/sistema" \
 
 # ---------- Desktop apps ----------
 install_group "desktop apps" \
-  blackbox-terminal \
-  ulauncher \
   herdr-bin \
   loupe \
   papers \
