@@ -120,6 +120,7 @@ alias fts='fastfetch --config ~/.config/fastfetch/small.jsonc'
 alias ftm='fastfetch --config ~/.config/fastfetch/medium.jsonc'
 alias ftl='fastfetch --config ~/.config/fastfetch/large.jsonc'
 alias ftc='fastfetch --config ~/.config/fastfetch/full.jsonc'
+alias ftt='fastfetch --config ~/.config/fastfetch/min.jsonc'   # caixa com ícones (min)
 alias ftm2='fts'
 alias ft3='fastfetch --logo small'
 alias nf='neofetch'
