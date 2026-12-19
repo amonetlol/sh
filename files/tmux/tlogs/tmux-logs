@@ -15,12 +15,12 @@ ST=/tmp/tlogs-pc-status
 H="${TLOGS_HOST:-$(cat "$HOME/.config/tlogs/host" 2>/dev/null)}"; H="${H:-pc}"
 SSHO='-o ConnectTimeout=5 -o ServerAliveInterval=10 -o ServerAliveCountMax=3'
 PC='exec "$HOME/.local/bin/tlogs-pc-main"'
-# barra do guest: uma conexão ssh fixa imprime "term-hub status" do PC a cada 2 s -> arquivo lido pelo status-right
+# barra do guest (igual ao tmx): o metrics.sh do tmx roda no host a cada 2 s -> arquivo lido pelo status-right
+MET="${XDG_CONFIG_HOME:-$HOME/.config}/tmx/metrics.sh"
 STAT='while :; do
-  ssh '"$SSHO"' '"$H"' \
-    "h=\$(hostname); while :; do if [ -x ~/.local/bin/term-hub ]; then s=\$(~/.local/bin/term-hub status 2>/dev/null); else s=\"load \$(cut -d\" \" -f1 /proc/loadavg)\"; fi; printf \"%s|%s\\n\" \"\$h\" \"\$s\"; sleep 2; done" 2>/dev/null |
-  while IFS="|" read -r h s; do printf "#[fg=#8caaee,bold]PC %s#[default] #[fg=#a5adce]%s" "$h" "$s" > '"$ST"'.tmp && mv '"$ST"'.tmp '"$ST"'; done
-  printf "#[fg=#e5c890]PC offline" > '"$ST"'; sleep 5
+  ssh '"$SSHO"' '"$H"' "cat > /tmp/tlogs-metrics.sh; while :; do sh /tmp/tlogs-metrics.sh; sleep 2; done" < "'"$MET"'" 2>/dev/null |
+  while IFS="$(printf "\t")" read -r tag h s; do [ "$tag" = tmx-status ] || continue; printf "#[fg=#8caaee,bold]SSH %s#[fg=#a5adce,nobold] %s" "$h" "$s" > '"$ST"'.tmp && mv '"$ST"'.tmp '"$ST"'; done
+  printf "#[fg=#e5c890]SSH '"$H"' offline" > '"$ST"'; sleep 5
 done'
 # vigia do Void: abre quando o log cresce e fecha 1 min após o último escritor terminar
 VIGIA='F=/tmp/ff-install.log; touch $F; last=$(stat -c %s $F); idle=0
@@ -60,10 +60,31 @@ VIGIAPC='while :; do sleep 4
   done
 done'
 
+# vigia de hosts extras (~/.config/tlogs/extras, um por linha; padrão: note): abre o painel "<host>: ff-install.log"
+# enquanto o /tmp/ff-install.log daquele host estiver ativo (tlogs-log-state local lá) e fecha depois
+EXTRAS=$(grep -v '^#' "$HOME/.config/tlogs/extras" 2>/dev/null | tr '\n' ' '); EXTRAS="${EXTRAS:-note}"
+VIGIAEXT='while :; do sleep 4
+  tmux -L tlogs has-session -t logs 2>/dev/null || exit 0
+  for x in '"$EXTRAS"'; do [ "$x" = '"$H"' ] && continue
+    t="$x: ff-install.log"
+    ativo=$(ssh '"$SSHO"' -o BatchMode=yes $x "sudo -n /home/share/.bin/tlogs-log-state local" 2>/dev/null)
+    id=$(tmux -L tlogs list-panes -t logs:logs -F "#{pane_id}|#{pane_title}" | awk -F"|" -v t="$t" "\$2==t{print \$1; exit}")
+    if [ -n "$ativo" ]; then
+      [ -n "$id" ] && continue
+      p=$(tmux -L tlogs split-window -d -P -F "#{pane_id}" -t logs:logs.0 -v -l 35% "ssh '"$SSHO"' $x \"tail -n 40 -F /tmp/ff-install.log\"; sleep 2")
+      [ -n "$p" ] && { tmux -L tlogs select-pane -t "$p" -T "$t"; tmux -L tlogs select-layout -t logs:logs tiled; }
+    else
+      [ -n "$id" ] && tmux -L tlogs kill-pane -t "$id"
+    fi
+  done
+done'
+
 if [ "${1:-}" = "--reload-watchers" ]; then
   $T has-session -t "$S" 2>/dev/null || exit 0
   $T respawn-pane -k -t "$S:vigia.0" "sh -c '$VIGIA'"
   $T respawn-pane -k -t "$S:vigiapc.0" "sh -c '$VIGIAPC'"
+  if $T list-windows -t "$S" -F "#{window_name}" | grep -qx vigiaext; then $T respawn-pane -k -t "$S:vigiaext.0" "sh -c '$VIGIAEXT'"
+  else $T new-window -d -t "$S:" -n vigiaext "sh -c '$VIGIAEXT'"; fi
   exit 0
 fi
 
@@ -71,22 +92,27 @@ if ! $T has-session -t "$S" 2>/dev/null; then
   $T -f /dev/null new-session -d -s "$S" -n logs -x 200 -y 50 "sh -c '$PC'"
   $T new-window -d -t "$S:" -n stat "sh -c '$STAT'"          # janela oculta que alimenta a barra
   $T new-window -d -t "$S:" -n vigia "sh -c '$VIGIA'"        # janela oculta: painel do Void só durante instalação local
-  $T new-window -d -t "$S:" -n vigiapc "sh -c '$VIGIAPC'"    # janela oculta: um painel por /tmp/ff-install-<nome>.log ativo no PC
+  $T new-window -d -t "$S:" -n vigiapc "sh -c '$VIGIAPC'"
+  $T new-window -d -t "$S:" -n vigiaext "sh -c '$VIGIAEXT'"    # janela oculta: painel do note (hosts extras) durante instalação lá    # janela oculta: um painel por /tmp/ff-install-<nome>.log ativo no PC
   $T set-option -g mouse on
   $T set-option -g history-limit 50000
   $T set-option -g pane-border-status top
   $T set-option -g allow-rename off
   $T set-option -g allow-set-title off   # o log (ex.: emerge) não muda o título do painel: o tlogs o usa para saber que já abriu
-  $T set-option -g pane-border-format " #{?#{m:PC: ff-install-*,#{pane_title}},#{pane_title} (paralelo),#{?#{==:#{pane_title},Void-local},local $(hostname) (instalando) — /tmp/ff-install.log,remoto (ssh $H) — /tmp/ff-install.log}} "
+  $T set-option -g pane-border-format " #{?#{m:PC: ff-install-*,#{pane_title}},#{pane_title} (paralelo),#{?#{m:*: ff-install.log,#{pane_title}},#{pane_title} (ssh),#{?#{==:#{pane_title},Void-local},local $(hostname) (instalando) — /tmp/ff-install.log,remoto (ssh $H) — /tmp/ff-install.log}}} "
   $T set-option -g pane-active-border-style 'fg=#8caaee'
   $T set-option -g status-interval 2
   $T set-option -g status-style 'bg=#292c3c,fg=#a5adce'
-  $T set-option -g status-left-length 100
+  $T set-option -g status-left-length 140
   # letras clicáveis: cada uma é um range; o clique vira "Ctrl+b <letra>" (send-keys -K na tabela prefix)
-  $T set-option -g status-left '#[fg=#e5c890,bold] tlogs #[fg=#a5adce]Layouts: #[fg=#8caaee]#[range=user|z]z#[norange] · #[range=user|h]h#[norange] · #[range=user|v]v#[norange] · #[range=user|eq]=#[norange] · #[range=user|t]t#[norange] · #[range=user|T]T#[norange] · #[range=user|m]m#[norange] · #[range=user|swp]swp#[norange] #[fg=#737994][#{@mode}] #[fg=#a6d189,bold]#[range=user|plus] + #[norange]#[fg=#e78284,bold]#[range=user|minus] - #[norange]#[fg=#737994,nobold]· #[range=user|help]? ajuda#[norange] #[default]'
-  # clique: letras = Ctrl+b <letra>; Suspender = detach; Fechar = kill-server; swp = próximo layout (h → v → = → T → m → h); + = novo painel (shell na pasta do painel ativo); - = fecha o painel ativo (o painel principal do PC, índice 0, não fecha)
+  $T set-option -g status-left '#[fg=#e5c890,bold] tlogs #[default]#{W:#{?#{||:#{==:#{window_name},stat},#{m:vigia*,#{window_name}}},,#[range=user|w#{window_index}]#[fg=#737994] #I #[norange]},#[range=user|w#{window_index}]#[bg=#8caaee#,fg=#232634#,bold] #I #[norange]#[default]} #[fg=#a6d189,bold]#[range=user|wplus]+#[norange] #[fg=#e78284,bold]#[range=user|wminus]-#[norange] #[fg=#e5c890,bold]│ #[fg=#8caaee]#[range=user|z]z#[norange] #[range=user|h]h#[norange] #[range=user|v]v#[norange] #[range=user|eq]=#[norange] #[range=user|t]t#[norange] #[range=user|T]T#[norange] #[range=user|m]m#[norange] #[range=user|swp]swp#[norange] #[fg=#737994,nobold][#{?window_zoomed_flag,#{?#{==:#{@mode},Tab},Tab,Zoom},#{@mode}}] #[fg=#a6d189,bold]#[range=user|plus]+#[norange] #[fg=#e78284,bold]#[range=user|minus]-#[norange] #[fg=#737994,nobold]#[range=user|help]?#[norange] #[range=user|binds]!#[norange]#[default] '
+  # clique: números = vai para a janela; + e - depois deles = nova janela / fecha a janela (a principal não fecha); letras = Ctrl+b <letra>; Suspender = detach; Fechar = kill-server; swp = próximo layout (h → v → = → T → m → h); + = novo painel (shell na pasta do painel ativo); - = fecha o painel ativo (o painel principal do PC, índice 0, não fecha)
   $T bind-key -n MouseDown1Status run-shell -b "k='#{mouse_status_range}'; case \$k in
       plus)  $T split-window -t '#{pane_id}' -c '#{pane_current_path}'; $T select-layout -t '#{window_id}' tiled; exit 0;;
+      w[0-9]*) $T select-window -t :\$(printf %s \$k | tr -d w); exit 0;;
+      wplus)  $T new-window -c '#{pane_current_path}'; exit 0;;
+      wminus) [ '#{window_name}' = logs ] && { $T display-message -c '#{client_name}' 'a janela principal do tlogs não fecha'; exit 0; }; $T kill-window -t '#{window_id}'; exit 0;;
+      binds) $T display-popup -c '#{client_name}' -E -w 85% -h 80% -T ' tmux · binds padrão ' '$T list-keys -N | less -~'; exit 0;;
       suspend) $T detach-client -t '#{client_name}'; exit 0;;
       close)   $T kill-server; exit 0;;
       minus) [ '#{pane_index}' = 0 ] && { $T display-message -c '#{client_name}' 'o painel principal do PC não fecha'; exit 0; }; $T kill-pane -t '#{pane_id}'; exit 0;;
@@ -100,12 +126,12 @@ if ! $T has-session -t "$S" 2>/dev/null; then
   $T set-option -g window-status-current-format ''
   # layouts (prefixo Ctrl+b); @mode aparece na barra
   $T set-option -w -t "$S:logs" @mode Vertical
-  $T bind-key z resize-pane -Z '\;' set-option -w @mode Zoom
+  $T bind-key z resize-pane -Z
   $T bind-key h select-layout -t "$S:logs" even-horizontal '\;' set-option -w -t "$S:logs" @mode Horizontal
   $T bind-key v select-layout -t "$S:logs" main-horizontal '\;' resize-pane -t "$S:logs.0" -y 70% '\;' set-option -w -t "$S:logs" @mode Vertical
   $T bind-key = select-layout -t "$S:logs" even-vertical '\;' set-option -w -t "$S:logs" @mode Metade
   $T bind-key T select-layout -t "$S:logs" tiled '\;' set-option -w -t "$S:logs" @mode Tiling
-  $T bind-key m select-layout -t "$S:logs" main-vertical '\;' resize-pane -t "$S:logs.0" -x 65% '\;' set-option -w -t "$S:logs" @mode Vertical
+  $T bind-key m select-layout -t "$S:logs" main-vertical '\;' resize-pane -t "$S:logs.0" -x 65% '\;' set-option -w -t "$S:logs" @mode Multi
   $T bind-key t if-shell -F '#{window_zoomed_flag}' 'refresh-client' 'resize-pane -Z' '\;' set-option -w @mode Tab
   $T bind-key Tab select-pane -Z -t :.+
   $T bind-key 0 swap-pane -t :.0
